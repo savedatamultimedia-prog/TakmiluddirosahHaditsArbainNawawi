@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="id">
+ <head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260707-05-f6eb95b"}');</script><script src="/_sdk/f432b76fb310b513.telemetry_sdk.js" integrity="sha512-9FJQ55EKmmqhyyik8BhrMVfm0+iYYfb8uOlRsjtkxJMEI97qOVEI4PnHohDjQAtvAep0IOEpdQ64eki0sz62ug=="></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TAKDIR - Takmiluddirosah</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', sans-serif; }
+    .tab-active { border-bottom: 3px solid #d97706; color: #d97706; font-weight: 700; }
+    .admin-tab-active { border-bottom: 3px solid #d97706; color: #d97706; font-weight: 700; }
+    .guru-tab-active { border-bottom: 3px solid #d97706; color: #d97706; font-weight: 700; }
+    .view-hidden { display: none; }
+    .btn-primary { background: linear-gradient(135deg, #84cc16 0%, #10b981 100%); }
+    .btn-primary:hover { box-shadow: 0 4px 12px rgba(132, 204, 22, 0.4); }
+    .card-gradient { background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%); border: 2px solid #e5e7eb; }
+    .header-gradient { background: linear-gradient(135deg, #10b981 0%, #065f46 100%); }
+    .role-card { transition: all 0.2s; cursor: pointer; }
+    .role-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.12); }
+  </style>
+  <script src="/_sdk/0b3af1c300e720aa.resizing_sdk.js" type="text/javascript" integrity="sha512-nX1P6oXZmEY5wCI2lUVg3BwKu1cr0yi+ZpXgZ0Yn90vkSwvpmyzBMvOyD6VLJUtBwFI2dSrw1b6OvORxSggw3w=="></script>
+ </head>
+ <body data-template-id="__page-root" class="min-h-screen"><!-- ROLE SELECTION OVERLAY -->
+  <div id="role-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4" style="background: linear-gradient(135deg, #065f46 0%, #10b981 50%, #84cc16 100%);">
+   <div class="text-center max-w-lg w-full">
+    <h1 data-template-id="role-title" class="canva-text text-4xl font-black text-white mb-2"></h1>
+    <p data-template-id="role-subtitle" class="canva-text text-white/80 mb-10"></p>
+    <div id="role-buttons" class="grid grid-cols-1 sm:grid-cols-3 gap-4"><button onclick="selectRole('admin')" class="role-card bg-white rounded-2xl p-6 text-center">
+      <div class="text-4xl mb-3">
+       ⚙️
+      </div><p data-template-id="role-admin-label" class="canva-text font-bold text-emerald-800"></p></button> <button onclick="selectRole('guru')" class="role-card bg-white rounded-2xl p-6 text-center">
+      <div class="text-4xl mb-3">
+       👨‍🏫
+      </div><p data-template-id="role-guru-label" class="canva-text font-bold text-emerald-800"></p></button> <button onclick="selectRole('siswa')" class="role-card bg-white rounded-2xl p-6 text-center">
+      <div class="text-4xl mb-3">
+       👨‍🎓
+      </div><p data-template-id="role-siswa-label" class="canva-text font-bold text-emerald-800"></p></button>
+    </div>
+    <div id="pin-input" class="hidden mt-6 bg-white rounded-2xl p-8">
+     <p data-template-id="pin-prompt" class="canva-text font-bold text-emerald-800 mb-4"></p><input type="password" id="pin-field" placeholder="Masukkan PIN" class="border-2 border-emerald-300 rounded-lg px-4 py-3 text-lg font-bold text-center tracking-widest w-full mb-4 focus:border-emerald-600 focus:outline-none bg-white" maxlength="7">
+     <div class="flex gap-3"><button type="button" onclick="verifyPin()" data-template-id="btn-pin-submit" class="canva-button btn-primary rounded-lg px-6 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition flex-1"></button> <button type="button" onclick="cancelPin()" class="rounded-lg px-6 py-3 text-sm font-bold border-2 border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50 transition flex-1">Batal</button>
+     </div>
+     <p id="pin-error" data-template-id="pin-error" class="canva-text text-red-600 text-sm font-semibold mt-3 hidden"></p>
+    </div>
+   </div>
+  </div><!-- MAIN APP -->
+  <div id="main-app" class="hidden">
+   <header data-template-id="header-section" class="canva-header shadow-lg header-gradient">
+    <div class="max-w-6xl mx-auto px-4 py-6 flex items-center justify-between">
+     <div>
+      <h1 data-template-id="app-title" class="canva-text text-3xl font-black"></h1>
+      <p data-template-id="app-subtitle" class="canva-text text-sm opacity-90 mt-1"></p>
+     </div><button onclick="changeRole()" class="text-white/80 hover:text-white text-sm font-semibold border border-white/40 rounded-lg px-3 py-2 transition">🔄 Ganti Peran</button>
+    </div>
+    <nav class="max-w-6xl mx-auto px-4 flex gap-2 border-b-2 border-white/30"><button onclick="switchRole('admin')" id="tab-admin" class="px-5 py-3 text-sm font-bold text-white/70 hover:text-white transition hidden" data-template-id="tab-admin-btn"></button> <button onclick="switchRole('guru')" id="tab-guru" class="px-5 py-3 text-sm font-bold text-white/70 hover:text-white transition hidden" data-template-id="tab-guru-btn"></button> <button onclick="switchRole('siswa')" id="tab-siswa" class="px-5 py-3 text-sm font-bold text-white/70 hover:text-white transition hidden" data-template-id="tab-siswa-btn"></button>
+    </nav>
+   </header>
+   <main class="max-w-6xl mx-auto p-4"><!-- ADMIN -->
+    <section id="view-admin" class="view-hidden">
+     <h2 data-template-id="admin-title" class="canva-text text-2xl font-black mb-6 text-emerald-800"></h2>
+     <div class="flex gap-3 mb-6 border-b-2 border-emerald-200 flex-wrap"><button onclick="switchAdminTab('dashboard')" id="admin-tab-dashboard" class="px-5 py-3 text-sm font-bold border-b-3 border-transparent text-emerald-700 admin-tab-active transition hover:text-emerald-600" style="border-bottom-color: #d97706;">📊 Dashboard</button> <button onclick="switchAdminTab('rekapan')" id="admin-tab-rekapan" class="px-5 py-3 text-sm font-bold border-b-3 border-transparent text-gray-600 hover:text-emerald-700 transition">📋 Rekapan Nilai</button> <button onclick="switchAdminTab('kehadiran')" id="admin-tab-kehadiran" class="px-5 py-3 text-sm font-bold border-b-3 border-transparent text-gray-600 hover:text-emerald-700 transition">📅 Rekapan Kehadiran</button> <button onclick="switchAdminTab('siswa')" id="admin-tab-siswa" class="px-5 py-3 text-sm font-bold border-b-3 border-transparent text-gray-600 hover:text-emerald-700 transition">Kelola Siswa</button> <button onclick="switchAdminTab('guru')" id="admin-tab-guru" class="px-5 py-3 text-sm font-bold border-b-3 border-transparent text-gray-600 hover:text-emerald-700 transition">Kelola Guru</button>
+     </div><!-- Admin Dashboard Section -->
+     <div id="admin-dashboard-section">
+      <h3 data-template-id="dashboard-title" class="canva-text text-2xl font-black mb-6 text-emerald-800"></h3>
+      <div class="grid md:grid-cols-2 gap-6">
+       <div data-template-id="chart-card-1" class="canva-card card-gradient rounded-2xl p-6 shadow-lg border-l-4 border-emerald-500">
+        <h3 data-template-id="chart-title-1" class="canva-text font-bold mb-4 text-emerald-700"></h3>
+        <canvas id="chart-sem1" width="300" height="300"></canvas>
+       </div>
+       <div data-template-id="chart-card-2" class="canva-card card-gradient rounded-2xl p-6 shadow-lg border-l-4 border-orange-500">
+        <h3 data-template-id="chart-title-2" class="canva-text font-bold mb-4 text-orange-600"></h3>
+        <canvas id="chart-sem2" width="300" height="300"></canvas>
+       </div>
+      </div>
+      <div data-template-id="stats-card" class="canva-card card-gradient rounded-2xl p-6 shadow-lg mt-6 border-t-4 border-emerald-500">
+       <h3 data-template-id="stats-title" class="canva-text font-bold mb-4 text-emerald-800"></h3>
+       <div class="grid grid-cols-3 gap-4 text-center">
+        <div class="p-4 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl">
+         <p class="text-4xl font-black text-emerald-700" id="stat-total-siswa">0</p>
+         <p class="text-sm font-semibold text-emerald-600 mt-2">Total Siswa</p>
+        </div>
+        <div class="p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl">
+         <p class="text-4xl font-black text-orange-600" id="stat-total-nilai">0</p>
+         <p class="text-sm font-semibold text-orange-600 mt-2">Total Setoran</p>
+        </div>
+        <div class="p-4 bg-gradient-to-br from-lime-50 to-lime-100 rounded-xl">
+         <p class="text-4xl font-black text-lime-700" id="stat-avg">0</p>
+         <p class="text-sm font-semibold text-lime-600 mt-2">Rata-rata</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Admin Rekapan Nilai Section -->
+     <div id="admin-rekapan-section" class="hidden">
+      <div data-template-id="rekapan-card" class="canva-card card-gradient rounded-2xl p-6 shadow-lg mb-6 border-l-4 border-blue-500">
+       <h3 data-template-id="rekapan-title" class="canva-text font-bold mb-4 text-emerald-800"></h3>
+       <div class="grid md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-4 border-2 border-blue-200"><label class="text-sm font-bold block mb-3 text-blue-800">👨‍🏫 Filter Berdasarkan Guru</label> <select id="rekapan-guru-filter" class="border-2 border-blue-300 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-blue-600 focus:outline-none bg-white" onchange="filterRekapanByGuru()"> <option value="">-- Semua Guru --</option> </select>
+        </div>
+        <div class="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-4 border-2 border-purple-200"><label class="text-sm font-bold block mb-3 text-purple-800">📖 Filter Berdasarkan Hadits</label> <select id="rekapan-hadits-filter" class="border-2 border-purple-300 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-purple-600 focus:outline-none bg-white" onchange="filterRekapanByHadits()"> <option value="">-- Semua Hadits --</option> </select>
+        </div>
+       </div>
+       <div class="flex gap-3 mb-6 flex-wrap"><button type="button" onclick="downloadRekapanPDF()" data-template-id="btn-download-pdf" class="canva-button btn-primary rounded-lg px-5 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button> <button type="button" onclick="downloadRekapanExcel()" data-template-id="btn-download-excel" class="canva-button btn-primary rounded-lg px-5 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button>
+       </div>
+       <div class="overflow-x-auto">
+        <table class="w-full text-sm border-2 border-blue-200 rounded-xl overflow-hidden shadow-md">
+         <thead data-template-id="rekapan-table-head" class="canva-section font-bold text-blue-800">
+          <tr>
+           <th class="px-3 py-3 text-left">No</th>
+           <th class="px-3 py-3 text-left">Nama Siswa</th>
+           <th class="px-3 py-3">Kelas</th>
+           <th class="px-3 py-3">Kelompok</th>
+           <th class="px-3 py-3">Hafalan</th>
+           <th class="px-3 py-3">Makhroj</th>
+           <th class="px-3 py-3">Terjemah</th>
+           <th class="px-3 py-3">Setoran</th>
+           <th class="px-3 py-3">Rata-rata</th>
+          </tr>
+         </thead>
+         <tbody id="tbody-rekapan"></tbody>
+        </table>
+       </div>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+       <div data-template-id="chart-hadits-card" class="canva-card card-gradient rounded-2xl p-6 shadow-lg border-l-4 border-purple-500">
+        <h3 data-template-id="chart-hadits-title" class="canva-text font-bold mb-4 text-purple-700"></h3>
+        <canvas id="chart-hadits" width="300" height="300"></canvas>
+       </div>
+       <div data-template-id="chart-sem-overview-card" class="canva-card card-gradient rounded-2xl p-6 shadow-lg border-l-4 border-indigo-500">
+        <h3 data-template-id="chart-sem-overview-title" class="canva-text font-bold mb-4 text-indigo-700"></h3>
+        <canvas id="chart-sem-overview" width="300" height="300"></canvas>
+       </div>
+      </div>
+     </div><!-- Admin Kehadiran Section (NEW) -->
+     <div id="admin-kehadiran-section" class="hidden">
+      <div data-template-id="kehadiran-admin-card" class="canva-card card-gradient rounded-2xl p-6 shadow-lg mb-6 border-l-4 border-teal-500">
+       <h3 data-template-id="kehadiran-admin-title" class="canva-text font-bold mb-4 text-teal-800"></h3>
+       <div class="grid md:grid-cols-3 gap-4 mb-6">
+        <div><label class="text-sm font-bold block mb-2 text-teal-800">👨‍🏫 Filter Guru</label> <select id="kehadiran-admin-guru-filter" class="border-2 border-teal-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-teal-500 focus:outline-none bg-white" onchange="renderKehadiranAdmin()"> <option value="">-- Semua --</option> </select>
+        </div>
+        <div><label class="text-sm font-bold block mb-2 text-teal-800">📅 Dari Tanggal</label> <input type="date" id="kehadiran-admin-dari" class="border-2 border-teal-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-teal-500 focus:outline-none bg-white" onchange="renderKehadiranAdmin()">
+        </div>
+        <div><label class="text-sm font-bold block mb-2 text-teal-800">📅 Sampai Tanggal</label> <input type="date" id="kehadiran-admin-sampai" class="border-2 border-teal-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-teal-500 focus:outline-none bg-white" onchange="renderKehadiranAdmin()">
+        </div>
+       </div>
+       <div class="grid grid-cols-4 gap-3 mb-6 text-center">
+        <div class="p-3 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl">
+         <p class="text-2xl font-black text-emerald-700" id="stat-hadir">0</p>
+         <p class="text-xs font-semibold text-emerald-600 mt-1">Hadir</p>
+        </div>
+        <div class="p-3 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl">
+         <p class="text-2xl font-black text-yellow-700" id="stat-sakit">0</p>
+         <p class="text-xs font-semibold text-yellow-600 mt-1">Sakit</p>
+        </div>
+        <div class="p-3 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl">
+         <p class="text-2xl font-black text-blue-700" id="stat-izin">0</p>
+         <p class="text-xs font-semibold text-blue-600 mt-1">Izin</p>
+        </div>
+        <div class="p-3 bg-gradient-to-br from-red-50 to-red-100 rounded-xl">
+         <p class="text-2xl font-black text-red-700" id="stat-alpha">0</p>
+         <p class="text-xs font-semibold text-red-600 mt-1">Alpha</p>
+        </div>
+       </div>
+       <div class="overflow-x-auto">
+        <table class="w-full text-sm border-2 border-teal-200 rounded-xl overflow-hidden shadow-md">
+         <thead data-template-id="kehadiran-admin-table-head" class="canva-section font-bold text-teal-800">
+          <tr>
+           <th class="px-3 py-3 text-left">No</th>
+           <th class="px-3 py-3 text-left">Nama Siswa</th>
+           <th class="px-3 py-3">Kelompok</th>
+           <th class="px-3 py-3">Tanggal</th>
+           <th class="px-3 py-3">Status</th>
+          </tr>
+         </thead>
+         <tbody id="tbody-kehadiran-admin"></tbody>
+        </table>
+       </div>
+      </div>
+     </div><!-- Admin Siswa Section -->
+     <div id="admin-siswa-section" class="hidden">
+      <div data-template-id="admin-form-card" class="canva-card card-gradient rounded-2xl p-6 shadow-lg mb-6 border-l-4 border-emerald-500">
+       <div class="flex gap-3 mb-6"><button type="button" onclick="showManualForm()" data-template-id="btn-toggle-form" class="canva-button btn-primary rounded-xl px-5 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button> <button type="button" onclick="openExcelUpload()" data-template-id="btn-upload-excel" class="canva-button btn-primary rounded-xl px-5 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button> <input type="file" id="file-upload" accept=".xls,.xlsx" style="display:none;" onchange="handleExcelUpload(event)">
+       </div>
+       <div id="form-mode">
+        <h3 data-template-id="admin-form-title" class="canva-text font-bold mb-4 text-emerald-800"></h3>
+        <form id="form-siswa" class="grid md:grid-cols-4 gap-4" onsubmit="return false;"><input id="input-nama" type="text" placeholder="Nama Siswa" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm font-medium focus:border-emerald-500 focus:outline-none bg-white" required> <input id="input-kelas" type="text" placeholder="Kelas" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm font-medium focus:border-emerald-500 focus:outline-none bg-white" required> <select id="input-kelompok" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm font-medium focus:border-emerald-500 focus:outline-none bg-white"> <option value="1">Kelompok 1</option><option value="2">Kelompok 2</option><option value="3">Kelompok 3</option><option value="4">Kelompok 4</option><option value="5">Kelompok 5</option> </select> <button type="button" onclick="saveSiswa()" data-template-id="btn-simpan-siswa" class="canva-button btn-primary rounded-lg px-5 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button>
+        </form><input type="hidden" id="edit-siswa-id" value="">
+       </div>
+       <div id="import-mode" class="hidden">
+        <div class="p-4 bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-xl border-2 border-emerald-300 text-sm text-emerald-800 mb-4">
+         <p class="font-bold mb-2">📋 Format File Excel:</p>
+         <p>Kolom A: Nama Siswa | Kolom B: Kelas | Kolom C: Kelompok (1-5)</p>
+        </div>
+        <div id="import-preview" class="border-2 border-emerald-200 rounded-lg p-4 bg-emerald-50 text-sm max-h-64 overflow-y-auto mb-4 font-medium"></div><button type="button" onclick="importExcelData()" data-template-id="btn-import-confirm" class="canva-button btn-primary rounded-lg px-5 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button> <button type="button" onclick="showManualForm()" class="ml-3 rounded-lg px-5 py-3 text-sm font-bold border-2 border-emerald-300 bg-white text-emerald-700 hover:bg-emerald-50 transition">Batal</button>
+       </div>
+      </div>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm border-2 border-emerald-200 rounded-xl overflow-hidden shadow-md">
+        <thead data-template-id="admin-table-head" class="canva-section font-bold text-emerald-800">
+         <tr>
+          <th class="px-4 py-3 text-left">Nama</th>
+          <th class="px-4 py-3">Kelas</th>
+          <th class="px-4 py-3">Kelompok</th>
+          <th class="px-4 py-3">Aksi</th>
+         </tr>
+        </thead>
+        <tbody id="tbody-siswa"></tbody>
+       </table>
+      </div>
+     </div><!-- Admin Guru Section -->
+     <div id="admin-guru-section" class="hidden">
+      <div data-template-id="guru-form-card-admin" class="canva-card card-gradient rounded-2xl p-6 shadow-lg mb-6 border-l-4 border-orange-500">
+       <h3 data-template-id="guru-form-title" class="canva-text font-bold mb-4 text-emerald-800"></h3>
+       <form id="form-guru" class="grid md:grid-cols-3 gap-4" onsubmit="return false;"><input id="input-guru-nama" type="text" placeholder="Nama Guru" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm font-medium focus:border-emerald-500 focus:outline-none bg-white" required> <select id="input-guru-kelompok" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm font-medium focus:border-emerald-500 focus:outline-none bg-white"> <option value="">Pilih Kelompok Bimbing</option><option value="1">Kelompok 1</option><option value="2">Kelompok 2</option><option value="3">Kelompok 3</option><option value="4">Kelompok 4</option><option value="5">Kelompok 5</option> </select> <button type="button" onclick="saveGuru()" data-template-id="btn-simpan-guru" class="canva-button btn-primary rounded-lg px-5 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button>
+       </form><input type="hidden" id="edit-guru-id" value="">
+      </div>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm border-2 border-emerald-200 rounded-xl overflow-hidden shadow-md">
+        <thead data-template-id="guru-admin-table-head" class="canva-section font-bold text-emerald-800">
+         <tr>
+          <th class="px-4 py-3 text-left">Nama Guru</th>
+          <th class="px-4 py-3">Kelompok Bimbing</th>
+          <th class="px-4 py-3">Aksi</th>
+         </tr>
+        </thead>
+        <tbody id="tbody-guru"></tbody>
+       </table>
+      </div>
+     </div>
+    </section><!-- GURU -->
+    <section id="view-guru" class="view-hidden">
+     <h2 data-template-id="guru-title" class="canva-text text-2xl font-black mb-6 text-emerald-800"></h2><!-- Guru Sub-tabs -->
+     <div class="flex gap-3 mb-6 border-b-2 border-emerald-200"><button onclick="switchGuruTab('nilai')" id="guru-tab-nilai" class="px-5 py-3 text-sm font-bold border-b-3 border-transparent text-emerald-700 guru-tab-active transition hover:text-emerald-600" style="border-bottom-color: #d97706;">📝 Input Nilai</button> <button onclick="switchGuruTab('absensi')" id="guru-tab-absensi" class="px-5 py-3 text-sm font-bold border-b-3 border-transparent text-gray-600 hover:text-emerald-700 transition">📅 Absensi Kehadiran</button>
+     </div><!-- Guru Nilai Section -->
+     <div id="guru-nilai-section">
+      <div data-template-id="guru-form-card" class="canva-card card-gradient rounded-2xl p-6 shadow-lg mb-6 border-t-4 border-orange-500">
+       <div class="grid md:grid-cols-3 gap-5 mb-6">
+        <div><label class="text-sm font-bold block mb-2 text-emerald-800">👨‍🏫 Pilih Guru</label> <select id="select-guru" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-emerald-500 focus:outline-none bg-white" onchange="filterSiswaByGuru()"></select>
+        </div>
+        <div><label class="text-sm font-bold block mb-2 text-emerald-800">👨‍🎓 Pilih Siswa</label> <select id="select-siswa-nilai" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-emerald-500 focus:outline-none bg-white"></select>
+        </div>
+        <div><label class="text-sm font-bold block mb-2 text-emerald-800">📖 Hadits No.</label> <select id="select-hadits" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-emerald-500 focus:outline-none bg-white"></select>
+        </div>
+       </div>
+       <form id="form-nilai" class="grid md:grid-cols-4 gap-4 mb-5" onsubmit="return false;">
+        <div>
+         <label class="text-xs font-bold block mb-2 text-emerald-800">Hafalan</label><input id="val-hafalan" type="number" min="80" max="95" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-emerald-500 focus:outline-none bg-white" required>
+        </div>
+        <div>
+         <label class="text-xs font-bold block mb-2 text-emerald-800">Makhroj</label><input id="val-makhroj" type="number" min="80" max="95" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-emerald-500 focus:outline-none bg-white" required>
+        </div>
+        <div>
+         <label class="text-xs font-bold block mb-2 text-emerald-800">Terjemah</label><input id="val-terjemah" type="number" min="80" max="95" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-emerald-500 focus:outline-none bg-white" required>
+        </div>
+        <div>
+         <label class="text-xs font-bold block mb-2 text-emerald-800">Setoran (1)</label><input id="val-setoran" type="number" value="1" step="1" min="0" class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-emerald-500 focus:outline-none bg-white" required>
+        </div>
+       </form><button type="button" onclick="saveNilai()" data-template-id="btn-simpan-nilai" class="canva-button btn-primary rounded-lg px-6 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button> <input type="hidden" id="edit-nilai-id" value="">
+       <div data-template-id="rubrik-card" class="canva-panel rounded-2xl p-5 mt-6 text-sm bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-orange-200">
+        <p class="font-black mb-3 text-orange-800">📋 Rubrik Penilaian:</p>
+        <div class="overflow-x-auto">
+         <table class="w-full border-collapse text-sm">
+          <thead>
+           <tr class="border-b-2 border-orange-300">
+            <th class="px-3 py-2 text-left font-bold text-orange-800">Penilaian</th>
+            <th class="px-3 py-2 text-left font-bold text-orange-800">Indikator</th>
+            <th class="px-3 py-2 text-center font-bold text-orange-800">Skor</th>
+           </tr>
+          </thead>
+          <tbody>
+           <tr class="border-b border-orange-100">
+            <td rowspan="3" class="px-3 py-2 font-bold text-orange-700">Hafalan</td>
+            <td class="px-3 py-2">Lancar (&lt;3 kesalahan)</td>
+            <td class="px-3 py-2 text-center font-semibold">90-95</td>
+           </tr>
+           <tr class="border-b border-orange-100">
+            <td class="px-3 py-2">Kurang lancar (3-5)</td>
+            <td class="px-3 py-2 text-center font-semibold">80-89</td>
+           </tr>
+           <tr class="border-b border-orange-100">
+            <td class="px-3 py-2">Tidak lancar (≥5)</td>
+            <td class="px-3 py-2 text-center font-semibold">80</td>
+           </tr>
+           <tr class="border-b border-orange-100">
+            <td rowspan="3" class="px-3 py-2 font-bold text-orange-700">Makhroj</td>
+            <td class="px-3 py-2">Fasih</td>
+            <td class="px-3 py-2 text-center font-semibold">90-95</td>
+           </tr>
+           <tr class="border-b border-orange-100">
+            <td class="px-3 py-2">Kurang fasih</td>
+            <td class="px-3 py-2 text-center font-semibold">80-89</td>
+           </tr>
+           <tr class="border-b border-orange-100">
+            <td class="px-3 py-2">Tidak fasih</td>
+            <td class="px-3 py-2 text-center font-semibold">80</td>
+           </tr>
+           <tr class="border-b border-orange-100">
+            <td rowspan="3" class="px-3 py-2 font-bold text-orange-700">Terjemah</td>
+            <td class="px-3 py-2">Lancar (&lt;3 kesalahan)</td>
+            <td class="px-3 py-2 text-center font-semibold">90-95</td>
+           </tr>
+           <tr class="border-b border-orange-100">
+            <td class="px-3 py-2">Kurang lancar (3-5)</td>
+            <td class="px-3 py-2 text-center font-semibold">80-89</td>
+           </tr>
+           <tr>
+            <td class="px-3 py-2">Tidak lancar (≥5)</td>
+            <td class="px-3 py-2 text-center font-semibold">80</td>
+           </tr>
+          </tbody>
+         </table>
+        </div>
+       </div>
+      </div>
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm border-2 border-emerald-200 rounded-xl overflow-hidden shadow-md">
+        <thead data-template-id="guru-table-head" class="canva-section font-bold text-emerald-800">
+         <tr>
+          <th class="px-3 py-3 text-left">Nama</th>
+          <th class="px-3 py-3">Hadits</th>
+          <th class="px-3 py-3">Hafalan</th>
+          <th class="px-3 py-3">Makhroj</th>
+          <th class="px-3 py-3">Terjemah</th>
+          <th class="px-3 py-3">Setoran</th>
+          <th class="px-3 py-3">Aksi</th>
+         </tr>
+        </thead>
+        <tbody id="tbody-nilai"></tbody>
+       </table>
+      </div>
+     </div><!-- Guru Absensi Section (NEW) -->
+     <div id="guru-absensi-section" class="hidden">
+      <div data-template-id="guru-absensi-card" class="canva-card card-gradient rounded-2xl p-6 shadow-lg mb-6 border-t-4 border-teal-500">
+       <h3 data-template-id="guru-absensi-title" class="canva-text font-bold mb-4 text-teal-800"></h3>
+       <div class="grid md:grid-cols-2 gap-5 mb-6">
+        <div><label class="text-sm font-bold block mb-2 text-teal-800">👨‍🏫 Pilih Guru</label> <select id="absensi-select-guru" class="border-2 border-teal-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-teal-500 focus:outline-none bg-white" onchange="loadAbsensiSiswa()"></select>
+        </div>
+        <div><label class="text-sm font-bold block mb-2 text-teal-800">📅 Tanggal</label> <input type="date" id="absensi-tanggal" class="border-2 border-teal-200 rounded-lg px-4 py-3 text-sm w-full font-medium focus:border-teal-500 focus:outline-none bg-white" onchange="loadAbsensiSiswa()">
+        </div>
+       </div>
+       <div id="absensi-list" class="space-y-3 mb-6"></div><button type="button" onclick="saveAbsensi()" data-template-id="btn-simpan-absensi" class="canva-button btn-primary rounded-lg px-6 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button>
+      </div><!-- Riwayat absensi guru -->
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm border-2 border-teal-200 rounded-xl overflow-hidden shadow-md">
+        <thead data-template-id="guru-absensi-table-head" class="canva-section font-bold text-teal-800">
+         <tr>
+          <th class="px-3 py-3 text-left">Nama Siswa</th>
+          <th class="px-3 py-3">Tanggal</th>
+          <th class="px-3 py-3">Status</th>
+          <th class="px-3 py-3">Aksi</th>
+         </tr>
+        </thead>
+        <tbody id="tbody-absensi-guru"></tbody>
+       </table>
+      </div>
+     </div>
+    </section><!-- SISWA -->
+    <section id="view-siswa" class="view-hidden">
+     <h2 data-template-id="siswa-title" class="canva-text text-2xl font-black mb-6 text-emerald-800"></h2>
+     <div data-template-id="siswa-search-card" class="canva-card card-gradient rounded-2xl p-6 shadow-lg mb-6 border-l-4 border-lime-500"><label data-template-id="siswa-search-label" class="canva-text text-sm font-bold block mb-3 text-emerald-800" for="search-nama"></label>
+      <div class="flex gap-3"><input id="search-nama" type="text" placeholder="Masukkan nama lengkap..." class="border-2 border-emerald-200 rounded-lg px-4 py-3 text-sm flex-1 font-medium focus:border-emerald-500 focus:outline-none bg-white"> <button type="button" onclick="cariNilai()" data-template-id="btn-cari" class="canva-button btn-primary rounded-lg px-6 py-3 text-sm font-bold text-white shadow-md hover:shadow-lg transition"></button>
+      </div>
+     </div>
+     <div id="hasil-siswa" class="space-y-4"></div>
+    </section>
+   </main>
+  </div>
+  <div id="toast" class="fixed bottom-4 right-4 bg-green-600 text-white px-4 py-2 rounded-lg shadow-lg text-sm hidden transition-opacity z-50"></div>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.min.js"></script>
+  <script src="/_sdk/e063511df281944a.editing_sdk.js" integrity="sha512-Xa8p4aPfoMxVnzxQE2WAG0FfoaPLxdjOJMfUZGm1yZosJTYmnNDvgLkJ2EoN0i3zxjeQVAzUMSXNvTKQVqbXyQ=="></script>
+  <script src="/_sdk/0179d719c431a79e.data_sdk.js" integrity="sha512-OsRvJkI5GkC3MJQcgotQYotpzrMSX415GiKKgvYdxQEEkzD/fdchShO2FMSy0PJr/tiINMXOk5Vl2zAgg6bUiA=="></script>
+  <script>
+    let allData = [];
+    let chartSem1 = null, chartSem2 = null, chartHadits = null, chartSemOverview = null;
+    let excelImportData = [];
+    let xlsxReady = false;
+    let currentUserRole = null;
+
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data;
+        renderCurrentView();
+      }
+    };
+
+    function selectRole(role) {
+      currentUserRole = role;
+      if (role === 'admin' || role === 'guru') {
+        document.getElementById('role-buttons').classList.add('hidden');
+        document.getElementById('pin-input').classList.remove('hidden');
+        document.getElementById('pin-field').value = '';
+        document.getElementById('pin-error').classList.add('hidden');
+        setTimeout(() => document.getElementById('pin-field').focus(), 100);
+        window.pendingRole = role;
+      } else {
+        enterApp(role);
+      }
+    }
+
+    function verifyPin() {
+      const pin = document.getElementById('pin-field').value.trim();
+      const role = window.pendingRole;
+      const correctPin = 'AM12345';
+      const errorEl = document.getElementById('pin-error');
+      if (pin === correctPin) { enterApp(role); }
+      else { errorEl.textContent = '❌ PIN salah. Coba lagi.'; errorEl.classList.remove('hidden'); document.getElementById('pin-field').value = ''; document.getElementById('pin-field').focus(); }
+    }
+
+    function cancelPin() {
+      document.getElementById('pin-input').classList.add('hidden');
+      document.getElementById('role-buttons').classList.remove('hidden');
+      document.getElementById('pin-field').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      window.pendingRole = null;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('pin-field').addEventListener('keypress', (e) => { if (e.key === 'Enter') verifyPin(); });
+    });
+
+    function enterApp(role) {
+      currentUserRole = role;
+      document.getElementById('role-overlay').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      document.getElementById('tab-admin').classList.toggle('hidden', role !== 'admin');
+      document.getElementById('tab-guru').classList.toggle('hidden', role !== 'guru');
+      document.getElementById('tab-siswa').classList.toggle('hidden', role !== 'siswa');
+      switchRole(role);
+    }
+
+    function changeRole() {
+      document.getElementById('role-buttons').classList.remove('hidden');
+      document.getElementById('pin-input').classList.add('hidden');
+      document.getElementById('role-overlay').classList.remove('hidden');
+      document.getElementById('main-app').classList.add('hidden');
+      currentUserRole = null;
+    }
+
+    async function waitForXLSX(maxWait = 5000) {
+      const start = Date.now();
+      while (!window.XLSX && Date.now() - start < maxWait) { await new Promise(r => setTimeout(r, 100)); }
+      return !!window.XLSX;
+    }
+
+    async function initApp() {
+      xlsxReady = await waitForXLSX();
+      const r = await window.dataSdk.init(dataHandler);
+      if (!r.isOk) showToast('Gagal memuat data', true);
+      populateHaditsSelect();
+      // Set default date for absensi
+      document.getElementById('absensi-tanggal').value = new Date().toISOString().split('T')[0];
+      lucide.createIcons();
+    }
+
+    function switchRole(role) {
+      ['admin','guru','siswa'].forEach(r => {
+        const view = document.getElementById('view-'+r);
+        if (view) view.classList.toggle('view-hidden', r !== role);
+        const tab = document.getElementById('tab-'+r);
+        if (tab && !tab.classList.contains('hidden')) tab.classList.toggle('tab-active', r === role);
+      });
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      renderAdminTable();
+      renderGuruTable();
+      renderGuruAdminTable();
+      renderSiswaSelect();
+      renderDashboard();
+      renderAbsensiGuruSelect();
+      renderAbsensiGuruTable();
+      renderKehadiranAdminGuruFilter();
+    }
+
+    function getSiswa() { return allData.filter(d => d.type === 'siswa'); }
+    function getNilai() { return allData.filter(d => d.type === 'nilai'); }
+    function getGuru() { return allData.filter(d => d.type === 'guru'); }
+    function getAbsensi() { return allData.filter(d => d.type === 'absensi'); }
+
+    // === ADMIN TABS ===
+    function switchAdminTab(tab) {
+      const tabs = ['dashboard','rekapan','kehadiran','siswa','guru'];
+      tabs.forEach(t => {
+        const section = document.getElementById('admin-' + t + '-section');
+        if (section) section.classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('admin-tab-' + t);
+        if (btn) {
+          btn.classList.toggle('admin-tab-active', t === tab);
+          btn.style.borderBottomColor = t === tab ? '#d97706' : 'transparent';
+        }
+      });
+      if (tab === 'rekapan') renderRekapan();
+      if (tab === 'kehadiran') renderKehadiranAdmin();
+    }
+
+    // === GURU TABS ===
+    function switchGuruTab(tab) {
+      document.getElementById('guru-nilai-section').classList.toggle('hidden', tab !== 'nilai');
+      document.getElementById('guru-absensi-section').classList.toggle('hidden', tab !== 'absensi');
+      const nilaiBtn = document.getElementById('guru-tab-nilai');
+      const absensiBtn = document.getElementById('guru-tab-absensi');
+      nilaiBtn.classList.toggle('guru-tab-active', tab === 'nilai');
+      absensiBtn.classList.toggle('guru-tab-active', tab === 'absensi');
+      nilaiBtn.style.borderBottomColor = tab === 'nilai' ? '#d97706' : 'transparent';
+      absensiBtn.style.borderBottomColor = tab === 'absensi' ? '#d97706' : 'transparent';
+      if (tab === 'absensi') loadAbsensiSiswa();
+    }
+
+    // === ABSENSI GURU ===
+    function renderAbsensiGuruSelect() {
+      const sel = document.getElementById('absensi-select-guru');
+      const guru = getGuru();
+      const current = sel.value;
+      sel.innerHTML = '<option value="">-- Pilih Guru --</option>' + guru.map(g => `<option value="${g.__backendId}">${escapeHtml(g.nama)} (Kel ${g.kelompok_bimbing||'-'})</option>`).join('');
+      if (current) sel.value = current;
+    }
+
+    function loadAbsensiSiswa() {
+      const guruId = document.getElementById('absensi-select-guru').value;
+      const tanggal = document.getElementById('absensi-tanggal').value;
+      const container = document.getElementById('absensi-list');
+      if (!guruId) { container.innerHTML = '<p class="text-gray-500 text-sm">Pilih guru terlebih dahulu.</p>'; return; }
+      const guru = allData.find(d => d.__backendId === guruId);
+      if (!guru) return;
+      const siswa = getSiswa().filter(s => s.kelompok === guru.kelompok_bimbing);
+      if (!siswa.length) { container.innerHTML = '<p class="text-gray-500 text-sm">Tidak ada siswa di kelompok ini.</p>'; return; }
+
+      // Check existing absensi for this date
+      const existingAbsensi = getAbsensi().filter(a => a.tanggal === tanggal);
+
+      container.innerHTML = siswa.map(s => {
+        const existing = existingAbsensi.find(a => a.nama === s.nama);
+        const status = existing ? existing.status_hadir : 'Hadir';
+        return `<div class="flex items-center justify-between bg-white border-2 border-teal-100 rounded-xl px-4 py-3">
+          <span class="font-medium text-sm text-gray-800">${escapeHtml(s.nama)} <span class="text-xs text-gray-500">(${escapeHtml(s.kelas)})</span></span>
+          <select data-siswa="${escapeHtml(s.nama)}" class="absensi-status border-2 border-teal-200 rounded-lg px-3 py-2 text-sm font-medium focus:border-teal-500 focus:outline-none bg-white">
+            <option value="Hadir" ${status==='Hadir'?'selected':''}>✅ Hadir</option>
+            <option value="Sakit" ${status==='Sakit'?'selected':''}>🤒 Sakit</option>
+            <option value="Izin" ${status==='Izin'?'selected':''}>📝 Izin</option>
+            <option value="Alpha" ${status==='Alpha'?'selected':''}>❌ Alpha</option>
+          </select>
+        </div>`;
+      }).join('');
+    }
+
+    async function saveAbsensi() {
+      const guruId = document.getElementById('absensi-select-guru').value;
+      const tanggal = document.getElementById('absensi-tanggal').value;
+      if (!guruId || !tanggal) { showToast('Pilih guru dan tanggal', true); return; }
+      const guru = allData.find(d => d.__backendId === guruId);
+      if (!guru) return;
+
+      const selects = document.querySelectorAll('.absensi-status');
+      if (!selects.length) { showToast('Tidak ada siswa', true); return; }
+
+      let success = 0;
+      for (const sel of selects) {
+        const nama = sel.dataset.siswa;
+        const status = sel.value;
+        // Check if already exists for this date+nama
+        const existing = getAbsensi().find(a => a.nama === nama && a.tanggal === tanggal);
+        if (existing) {
+          if (existing.status_hadir !== status) {
+            const r = await window.dataSdk.update({...existing, status_hadir: status});
+            if (r.isOk) success++;
+          } else { success++; }
+        } else {
+          if (allData.length >= 999) { showToast('Batas 999 tercapai!', true); return; }
+          const siswa = getSiswa().find(s => s.nama === nama);
+          const r = await window.dataSdk.create({type:'absensi', nama, kelas: siswa?siswa.kelas:'', kelompok: siswa?siswa.kelompok:'', hadits_no:'', hafalan:0, makhroj:0, terjemah:0, jumlah_setoran:0, semester:'', tanggal, kelompok_bimbing: guru.kelompok_bimbing||'', status_hadir: status});
+          if (r.isOk) success++;
+        }
+      }
+      showToast(`Absensi ${success} siswa berhasil disimpan`);
+    }
+
+    function renderAbsensiGuruTable() {
+      const tbody = document.getElementById('tbody-absensi-guru');
+      const guruId = document.getElementById('absensi-select-guru').value;
+      let absensi = getAbsensi();
+      if (guruId) {
+        const guru = allData.find(d => d.__backendId === guruId);
+        if (guru) absensi = absensi.filter(a => a.kelompok_bimbing === guru.kelompok_bimbing || a.kelompok === guru.kelompok_bimbing);
+      }
+      absensi.sort((a,b) => (b.tanggal||'').localeCompare(a.tanggal||''));
+      tbody.innerHTML = absensi.slice(0, 50).map(a => {
+        const statusColor = a.status_hadir === 'Hadir' ? 'bg-emerald-100 text-emerald-700' : a.status_hadir === 'Sakit' ? 'bg-yellow-100 text-yellow-700' : a.status_hadir === 'Izin' ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700';
+        return `<tr class="border-t hover:bg-teal-50"><td class="px-3 py-3 font-medium">${escapeHtml(a.nama)}</td><td class="px-3 py-3 text-center">${a.tanggal||'-'}</td><td class="px-3 py-3 text-center"><span class="px-3 py-1 rounded-full text-xs font-bold ${statusColor}">${a.status_hadir}</span></td><td class="px-3 py-3 text-center"><button onclick="hapusAbsensi('${a.__backendId}')" class="text-red-600 font-bold text-xs">🗑️</button></td></tr>`;
+      }).join('');
+    }
+
+    async function hapusAbsensi(id) {
+      const rec = allData.find(d => d.__backendId === id);
+      if (rec) { const r = await window.dataSdk.delete(rec); if(r.isOk) showToast('Absensi dihapus'); else showToast('Gagal hapus', true); }
+    }
+
+    // === ADMIN KEHADIRAN ===
+    function renderKehadiranAdminGuruFilter() {
+      const sel = document.getElementById('kehadiran-admin-guru-filter');
+      const guru = getGuru();
+      const current = sel.value;
+      sel.innerHTML = '<option value="">-- Semua --</option>' + guru.map(g => `<option value="${g.__backendId}">${escapeHtml(g.nama)} (Kel ${g.kelompok_bimbing||'-'})</option>`).join('');
+      if (current) sel.value = current;
+    }
+
+    function renderKehadiranAdmin() {
+      const guruId = document.getElementById('kehadiran-admin-guru-filter').value;
+      const dari = document.getElementById('kehadiran-admin-dari').value;
+      const sampai = document.getElementById('kehadiran-admin-sampai').value;
+      let absensi = getAbsensi();
+
+      if (guruId) {
+        const guru = allData.find(d => d.__backendId === guruId);
+        if (guru) absensi = absensi.filter(a => a.kelompok_bimbing === guru.kelompok_bimbing || a.kelompok === guru.kelompok_bimbing);
+      }
+      if (dari) absensi = absensi.filter(a => a.tanggal >= dari);
+      if (sampai) absensi = absensi.filter(a => a.tanggal <= sampai);
+
+      // Stats
+      document.getElementById('stat-hadir').textContent = absensi.filter(a => a.status_hadir === 'Hadir').length;
+      document.getElementById('stat-sakit').textContent = absensi.filter(a => a.status_hadir === 'Sakit').length;
+      document.getElementById('stat-izin').textContent = absensi.filter(a => a.status_hadir === 'Izin').length;
+      document.getElementById('stat-alpha').textContent = absensi.filter(a => a.status_hadir === 'Alpha').length;
+
+      absensi.sort((a,b) => (b.tanggal||'').localeCompare(a.tanggal||''));
+      const tbody = document.getElementById('tbody-kehadiran-admin');
+      tbody.innerHTML = absensi.map((a,i) => {
+        const statusColor = a.status_hadir === 'Hadir' ? 'bg-emerald-100 text-emerald-700' : a.status_hadir === 'Sakit' ? 'bg-yellow-100 text-yellow-700' : a.status_hadir === 'Izin' ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700';
+        return `<tr class="border-t hover:bg-teal-50"><td class="px-3 py-3 font-semibold">${i+1}</td><td class="px-3 py-3 font-medium">${escapeHtml(a.nama)}</td><td class="px-3 py-3 text-center"><span class="bg-teal-100 text-teal-700 px-3 py-1 rounded-full text-xs font-semibold">${a.kelompok||'-'}</span></td><td class="px-3 py-3 text-center">${a.tanggal||'-'}</td><td class="px-3 py-3 text-center"><span class="px-3 py-1 rounded-full text-xs font-bold ${statusColor}">${a.status_hadir}</span></td></tr>`;
+      }).join('');
+    }
+
+    // === EXISTING FUNCTIONS (unchanged logic) ===
+    function showManualForm() {
+      document.getElementById('form-mode').classList.remove('hidden');
+      document.getElementById('import-mode').classList.add('hidden');
+      document.getElementById('input-nama').value = '';
+      document.getElementById('input-kelas').value = '';
+      document.getElementById('edit-siswa-id').value = '';
+    }
+
+    function openExcelUpload() {
+      document.getElementById('import-mode').classList.remove('hidden');
+      document.getElementById('form-mode').classList.add('hidden');
+      document.getElementById('file-upload').click();
+    }
+
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!xlsxReady) { showToast('Library Excel masih dimuat', true); document.getElementById('file-upload').value = ''; return; }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          if (!workbook.SheetNames || !workbook.SheetNames.length) { showToast('File Excel kosong', true); return; }
+          const ws = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+          excelImportData = [];
+          let preview = '<table class="w-full border-collapse"><thead><tr class="border-b"><th class="px-2 py-1 text-left">Nama</th><th class="px-2 py-1">Kelas</th><th class="px-2 py-1">Kelompok</th></tr></thead><tbody>';
+          (rows || []).forEach(row => {
+            if (!row || !row.length) return;
+            const nama = String(row[0] || '').trim();
+            const kelas = String(row[1] || '').trim();
+            const kelompok = String(row[2] || '1').trim();
+            if (nama && kelas) {
+              excelImportData.push({ nama, kelas, kelompok: kelompok || '1' });
+              preview += `<tr class="border-b"><td class="px-2 py-1">${escapeHtml(nama)}</td><td class="px-2 py-1">${escapeHtml(kelas)}</td><td class="px-2 py-1">${escapeHtml(kelompok||'1')}</td></tr>`;
+            }
+          });
+          preview += '</tbody></table>';
+          document.getElementById('import-preview').innerHTML = excelImportData.length ? preview : '<p class="text-center text-gray-500">Tidak ada data valid.</p>';
+          if (excelImportData.length) showToast(`${excelImportData.length} siswa siap diimpor`);
+        } catch (err) { showToast('Error membaca file: ' + err.message, true); }
+        document.getElementById('file-upload').value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
+    async function importExcelData() {
+      if (!excelImportData.length) { showToast('Tidak ada data', true); return; }
+      if (allData.length + excelImportData.length > 999) { showToast('Melebihi batas 999!', true); return; }
+      let success = 0;
+      for (const item of excelImportData) {
+        const r = await window.dataSdk.create({ type:'siswa', nama:item.nama, kelas:item.kelas, kelompok:item.kelompok, hadits_no:'', hafalan:0, makhroj:0, terjemah:0, jumlah_setoran:0, semester:'', tanggal:'', kelompok_bimbing:'', status_hadir:'' });
+        if (r.isOk) success++;
+      }
+      showToast(`${success} siswa berhasil diimpor`);
+      excelImportData = [];
+      document.getElementById('import-preview').innerHTML = '';
+      showManualForm();
+    }
+
+    function renderAdminTable() {
+      const tbody = document.getElementById('tbody-siswa');
+      const siswa = getSiswa();
+      tbody.innerHTML = siswa.map(s => `<tr class="border-t hover:bg-emerald-50"><td class="px-4 py-3 font-medium">${escapeHtml(s.nama)}</td><td class="px-4 py-3 text-center">${escapeHtml(s.kelas)}</td><td class="px-4 py-3 text-center"><span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-sm font-semibold">${s.kelompok}</span></td><td class="px-4 py-3 text-center"><button onclick="editSiswa('${s.__backendId}')" class="text-emerald-600 font-bold text-xs mr-3">✏️</button><button onclick="hapusSiswa('${s.__backendId}')" class="text-red-600 font-bold text-xs">🗑️</button></td></tr>`).join('');
+    }
+
+    async function saveSiswa() {
+      const nama = document.getElementById('input-nama').value.trim();
+      const kelas = document.getElementById('input-kelas').value.trim();
+      const kelompok = document.getElementById('input-kelompok').value;
+      if (!nama || !kelas) { showToast('Nama dan Kelas wajib diisi', true); return; }
+      const editId = document.getElementById('edit-siswa-id').value;
+      if (editId) {
+        const rec = allData.find(d => d.__backendId === editId);
+        if (rec) { const r = await window.dataSdk.update({...rec, nama, kelas, kelompok}); if(r.isOk) showToast('Siswa diupdate'); else showToast('Gagal update', true); }
+        document.getElementById('edit-siswa-id').value = '';
+      } else {
+        if (allData.length >= 999) { showToast('Batas 999 tercapai!', true); return; }
+        const r = await window.dataSdk.create({type:'siswa', nama, kelas, kelompok, hadits_no:'', hafalan:0, makhroj:0, terjemah:0, jumlah_setoran:0, semester:'', tanggal:'', kelompok_bimbing:'', status_hadir:''});
+        if(r.isOk) showToast('Siswa ditambahkan'); else showToast('Gagal menambah', true);
+      }
+      document.getElementById('input-nama').value = '';
+      document.getElementById('input-kelas').value = '';
+    }
+
+    function editSiswa(id) {
+      const s = allData.find(d => d.__backendId === id);
+      if (!s) return;
+      document.getElementById('form-mode').classList.remove('hidden');
+      document.getElementById('import-mode').classList.add('hidden');
+      document.getElementById('input-nama').value = s.nama;
+      document.getElementById('input-kelas').value = s.kelas;
+      document.getElementById('input-kelompok').value = s.kelompok;
+      document.getElementById('edit-siswa-id').value = id;
+    }
+
+    async function hapusSiswa(id) {
+      const rec = allData.find(d => d.__backendId === id);
+      if (rec) { const r = await window.dataSdk.delete(rec); if(r.isOk) showToast('Siswa dihapus'); else showToast('Gagal hapus', true); }
+    }
+
+    function renderGuruAdminTable() {
+      const tbody = document.getElementById('tbody-guru');
+      const guru = getGuru();
+      tbody.innerHTML = guru.map(g => `<tr class="border-t hover:bg-emerald-50"><td class="px-4 py-3 font-medium">${escapeHtml(g.nama)}</td><td class="px-4 py-3 text-center"><span class="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-sm font-semibold">${g.kelompok_bimbing || '-'}</span></td><td class="px-4 py-3 text-center"><button onclick="editGuru('${g.__backendId}')" class="text-emerald-600 font-bold text-xs mr-3">✏️</button><button onclick="hapusGuru('${g.__backendId}')" class="text-red-600 font-bold text-xs">🗑️</button></td></tr>`).join('');
+    }
+
+    async function saveGuru() {
+      const nama = document.getElementById('input-guru-nama').value.trim();
+      const kelompok_bimbing = document.getElementById('input-guru-kelompok').value;
+      if (!nama) { showToast('Nama guru wajib diisi', true); return; }
+      const editId = document.getElementById('edit-guru-id').value;
+      if (editId) {
+        const rec = allData.find(d => d.__backendId === editId);
+        if (rec) { const r = await window.dataSdk.update({...rec, nama, kelompok_bimbing}); if(r.isOk) showToast('Guru diupdate'); else showToast('Gagal update', true); }
+        document.getElementById('edit-guru-id').value = '';
+      } else {
+        if (allData.length >= 999) { showToast('Batas 999 tercapai!', true); return; }
+        const r = await window.dataSdk.create({type:'guru', nama, kelompok_bimbing, kelas:'', kelompok:'', hadits_no:'', hafalan:0, makhroj:0, terjemah:0, jumlah_setoran:0, semester:'', tanggal:'', status_hadir:''});
+        if(r.isOk) showToast('Guru ditambahkan'); else showToast('Gagal menambah', true);
+      }
+      document.getElementById('input-guru-nama').value = '';
+      document.getElementById('input-guru-kelompok').value = '';
+    }
+
+    function editGuru(id) {
+      const g = allData.find(d => d.__backendId === id);
+      if (!g) return;
+      document.getElementById('input-guru-nama').value = g.nama;
+      document.getElementById('input-guru-kelompok').value = g.kelompok_bimbing || '';
+      document.getElementById('edit-guru-id').value = id;
+    }
+
+    async function hapusGuru(id) {
+      const rec = allData.find(d => d.__backendId === id);
+      if (rec) { const r = await window.dataSdk.delete(rec); if(r.isOk) showToast('Guru dihapus'); else showToast('Gagal hapus', true); }
+    }
+
+    function renderGuruSelect() {
+      const sel = document.getElementById('select-guru');
+      const guru = getGuru();
+      sel.innerHTML = '<option value="">-- Pilih Guru --</option>' + guru.map(g => `<option value="${g.__backendId}">${escapeHtml(g.nama)} (Kel ${g.kelompok_bimbing||'-'})</option>`).join('');
+    }
+
+    function filterSiswaByGuru() {
+      const guruId = document.getElementById('select-guru').value;
+      const sel = document.getElementById('select-siswa-nilai');
+      if (!guruId) { sel.innerHTML = '<option value="">-- Pilih Guru dulu --</option>'; document.getElementById('tbody-nilai').innerHTML = ''; return; }
+      const guru = allData.find(d => d.__backendId === guruId);
+      if (!guru) return;
+      const siswa = getSiswa().filter(s => s.kelompok === guru.kelompok_bimbing);
+      sel.innerHTML = '<option value="">-- Pilih Siswa --</option>' + siswa.map(s => `<option value="${escapeHtml(s.nama)}">${escapeHtml(s.nama)} (${escapeHtml(s.kelas)})</option>`).join('');
+      renderGuruTableFiltered(guru.kelompok_bimbing);
+    }
+
+    function renderGuruTableFiltered(kelompokBimbing) {
+      const tbody = document.getElementById('tbody-nilai');
+      const nilai = getNilai().filter(n => {
+        const siswa = getSiswa().find(s => s.nama === n.nama);
+        return siswa && siswa.kelompok === kelompokBimbing;
+      });
+      tbody.innerHTML = nilai.map(n => `<tr class="border-t hover:bg-emerald-50"><td class="px-3 py-3 font-medium">${escapeHtml(n.nama)}</td><td class="px-3 py-3 text-center font-semibold">${n.hadits_no}</td><td class="px-3 py-3 text-center font-bold text-emerald-700">${n.hafalan}</td><td class="px-3 py-3 text-center font-bold text-orange-700">${n.makhroj}</td><td class="px-3 py-3 text-center font-bold text-lime-700">${n.terjemah}</td><td class="px-3 py-3 text-center font-bold text-blue-700">${n.jumlah_setoran}</td><td class="px-3 py-3 text-center"><button onclick="editNilai('${n.__backendId}')" class="text-emerald-600 font-bold text-xs mr-2">✏️</button><button onclick="hapusNilai('${n.__backendId}')" class="text-red-600 font-bold text-xs">🗑️</button></td></tr>`).join('');
+    }
+
+    function renderSiswaSelect() { renderGuruSelect(); }
+
+    function populateHaditsSelect() {
+      const sel = document.getElementById('select-hadits');
+      sel.innerHTML = '';
+      for (let i = 1; i <= 42; i++) { sel.innerHTML += `<option value="${i}">Hadits ${i} (Sem ${i<=21?'1':'2'})</option>`; }
+    }
+
+    function renderGuruTable() {
+      const tbody = document.getElementById('tbody-nilai');
+      const nilai = getNilai();
+      tbody.innerHTML = nilai.map(n => `<tr class="border-t hover:bg-emerald-50"><td class="px-3 py-3 font-medium">${escapeHtml(n.nama)}</td><td class="px-3 py-3 text-center font-semibold">${n.hadits_no}</td><td class="px-3 py-3 text-center font-bold text-emerald-700">${n.hafalan}</td><td class="px-3 py-3 text-center font-bold text-orange-700">${n.makhroj}</td><td class="px-3 py-3 text-center font-bold text-lime-700">${n.terjemah}</td><td class="px-3 py-3 text-center font-bold text-blue-700">${n.jumlah_setoran}</td><td class="px-3 py-3 text-center"><button onclick="editNilai('${n.__backendId}')" class="text-emerald-600 font-bold text-xs mr-2">✏️</button><button onclick="hapusNilai('${n.__backendId}')" class="text-red-600 font-bold text-xs">🗑️</button></td></tr>`).join('');
+    }
+
+    async function saveNilai() {
+      const nama = document.getElementById('select-siswa-nilai').value;
+      const hadits_no = document.getElementById('select-hadits').value;
+      const hafalan = Number(document.getElementById('val-hafalan').value);
+      const makhroj = Number(document.getElementById('val-makhroj').value);
+      const terjemah = Number(document.getElementById('val-terjemah').value);
+      const setoran_increment = Number(document.getElementById('val-setoran').value) || 1;
+      if (!nama || !hafalan || !makhroj || !terjemah) { showToast('Lengkapi semua field', true); return; }
+      const semester = Number(hadits_no) <= 21 ? '1' : '2';
+      const editId = document.getElementById('edit-nilai-id').value;
+      if (editId) {
+        const rec = allData.find(d => d.__backendId === editId);
+        if (rec) { const r = await window.dataSdk.update({...rec, nama, hadits_no, hafalan, makhroj, terjemah, jumlah_setoran: setoran_increment, semester, tanggal: new Date().toISOString()}); if(r.isOk) showToast('Nilai diupdate'); else showToast('Gagal update', true); }
+        document.getElementById('edit-nilai-id').value = '';
+      } else {
+        if (allData.length >= 999) { showToast('Batas 999 tercapai!', true); return; }
+        const r = await window.dataSdk.create({type:'nilai', nama, kelas:'', kelompok:'', hadits_no, hafalan, makhroj, terjemah, jumlah_setoran: setoran_increment, semester, tanggal: new Date().toISOString(), kelompok_bimbing:'', status_hadir:''});
+        if(r.isOk) showToast('Nilai disimpan'); else showToast('Gagal menyimpan', true);
+      }
+      document.getElementById('val-hafalan').value = '';
+      document.getElementById('val-makhroj').value = '';
+      document.getElementById('val-terjemah').value = '';
+      document.getElementById('val-setoran').value = '1';
+    }
+
+    function editNilai(id) {
+      const n = allData.find(d => d.__backendId === id);
+      if (!n) return;
+      document.getElementById('select-siswa-nilai').value = n.nama;
+      document.getElementById('select-hadits').value = n.hadits_no;
+      document.getElementById('val-hafalan').value = n.hafalan;
+      document.getElementById('val-makhroj').value = n.makhroj;
+      document.getElementById('val-terjemah').value = n.terjemah;
+      document.getElementById('val-setoran').value = n.jumlah_setoran;
+      document.getElementById('edit-nilai-id').value = id;
+    }
+
+    async function hapusNilai(id) {
+      const rec = allData.find(d => d.__backendId === id);
+      if (rec) { const r = await window.dataSdk.delete(rec); if(r.isOk) showToast('Nilai dihapus'); else showToast('Gagal hapus', true); }
+    }
+
+    function cariNilai() {
+      const nama = document.getElementById('search-nama').value.trim().toLowerCase();
+      if (!nama) { showToast('Masukkan nama lengkap', true); return; }
+      const hasil = getNilai().filter(n => n.nama.toLowerCase() === nama);
+      const container = document.getElementById('hasil-siswa');
+      if (!hasil.length) { container.innerHTML = '<div class="text-center py-8 text-gray-500 font-semibold bg-white rounded-2xl shadow-md p-6"><p class="text-4xl mb-3">😔</p><p>Tidak ditemukan data untuk nama tersebut.</p></div>'; return; }
+      container.innerHTML = `<div class="bg-white rounded-2xl shadow-md p-4 border-2 border-emerald-200"><h3 class="font-bold text-emerald-800 mb-3">📊 Hasil Hafalan: ${escapeHtml(hasil[0].nama)}</h3><div class="overflow-x-auto"><table class="w-full text-sm border-collapse"><thead class="bg-emerald-100 font-bold text-emerald-800"><tr><th class="px-4 py-3">Hadits</th><th class="px-4 py-3">Hafalan</th><th class="px-4 py-3">Makhroj</th><th class="px-4 py-3">Terjemah</th><th class="px-4 py-3">Setoran</th><th class="px-4 py-3">Tanggal</th></tr></thead><tbody>${hasil.map(n=>`<tr class="border-t hover:bg-emerald-50"><td class="px-4 py-3 text-center font-semibold">${n.hadits_no}</td><td class="px-4 py-3 text-center font-bold text-emerald-700">${n.hafalan}</td><td class="px-4 py-3 text-center font-bold text-orange-700">${n.makhroj}</td><td class="px-4 py-3 text-center font-bold text-lime-700">${n.terjemah}</td><td class="px-4 py-3 text-center font-bold text-blue-700">${n.jumlah_setoran}</td><td class="px-4 py-3 text-center">${n.tanggal?new Date(n.tanggal).toLocaleDateString('id-ID'):'-'}</td></tr>`).join('')}</tbody></table></div></div>`;
+    }
+
+    function renderDashboard() {
+      const nilai = getNilai();
+      const siswa = getSiswa();
+      document.getElementById('stat-total-siswa').textContent = siswa.length;
+      document.getElementById('stat-total-nilai').textContent = nilai.length;
+      const avgHafalan = nilai.length ? Math.round(nilai.reduce((a,n)=>a+n.hafalan,0)/nilai.length) : 0;
+      const avgMakhroj = nilai.length ? Math.round(nilai.reduce((a,n)=>a+n.makhroj,0)/nilai.length) : 0;
+      const avgTerjemah = nilai.length ? Math.round(nilai.reduce((a,n)=>a+n.terjemah,0)/nilai.length) : 0;
+      const avg = nilai.length ? Math.round((avgHafalan + avgMakhroj + avgTerjemah) / 3) : 0;
+      document.getElementById('stat-avg').textContent = avg;
+      const sem1Done = new Set(nilai.filter(n=>n.semester==='1').map(n=>n.hadits_no)).size;
+      const sem2Done = new Set(nilai.filter(n=>n.semester==='2').map(n=>n.hadits_no)).size;
+      if (chartSem1) chartSem1.destroy();
+      if (chartSem2) chartSem2.destroy();
+      const ctx1 = document.getElementById('chart-sem1');
+      const ctx2 = document.getElementById('chart-sem2');
+      if (ctx1) chartSem1 = new Chart(ctx1.getContext('2d'), {type:'doughnut',data:{labels:['Tercapai','Belum'],datasets:[{data:[sem1Done,21-sem1Done],backgroundColor:['#059669','#e5e7eb']}]},options:{plugins:{legend:{position:'bottom'}}}});
+      if (ctx2) chartSem2 = new Chart(ctx2.getContext('2d'), {type:'doughnut',data:{labels:['Tercapai','Belum'],datasets:[{data:[sem2Done,21-sem2Done],backgroundColor:['#0891b2','#e5e7eb']}]},options:{plugins:{legend:{position:'bottom'}}}});
+    }
+
+    function renderRekapan() {
+      const nilai = getNilai();
+      const siswa = getSiswa();
+      const guru = getGuru();
+      const filterSelGuru = document.getElementById('rekapan-guru-filter');
+      const filterSelHadits = document.getElementById('rekapan-hadits-filter');
+      filterSelGuru.innerHTML = '<option value="">-- Semua Guru --</option>' + guru.map(g => `<option value="${g.__backendId}">${escapeHtml(g.nama)} (Kel ${g.kelompok_bimbing})</option>`).join('');
+      const haditsOptions = new Set();
+      nilai.forEach(n => haditsOptions.add(n.hadits_no));
+      const haditsArray = Array.from(haditsOptions).sort((a,b) => Number(a) - Number(b));
+      filterSelHadits.innerHTML = '<option value="">-- Semua Hadits --</option>' + haditsArray.map(h => `<option value="${h}">Hadits ${h}</option>`).join('');
+      const rekapan = [];
+      siswa.forEach(s => {
+        const nilaiSiswa = nilai.filter(n => n.nama === s.nama);
+        const avgHafalan = nilaiSiswa.length ? Math.round(nilaiSiswa.reduce((a,n)=>a+n.hafalan,0)/nilaiSiswa.length) : 0;
+        const avgMakhroj = nilaiSiswa.length ? Math.round(nilaiSiswa.reduce((a,n)=>a+n.makhroj,0)/nilaiSiswa.length) : 0;
+        const avgTerjemah = nilaiSiswa.length ? Math.round(nilaiSiswa.reduce((a,n)=>a+n.terjemah,0)/nilaiSiswa.length) : 0;
+        const totalSetoran = nilaiSiswa.length ? nilaiSiswa.reduce((a,n)=>a+(n.jumlah_setoran||0),0) : 0;
+        const rataRata = nilaiSiswa.length ? Math.round((avgHafalan + avgMakhroj + avgTerjemah) / 3) : 0;
+        rekapan.push({ nama: s.nama, kelas: s.kelas, kelompok: s.kelompok, avgHafalan, avgMakhroj, avgTerjemah, totalSetoran, rataRata });
+      });
+      rekapan.sort((a,b) => a.nama.localeCompare(b.nama));
+      displayRekapanTable(rekapan);
+      renderChartsRekapan(nilai);
+    }
+
+    function filterRekapanByGuru() {
+      applyRekapanFilters();
+    }
+
+    function filterRekapanByHadits() {
+      applyRekapanFilters();
+    }
+
+    function applyRekapanFilters() {
+      const guruId = document.getElementById('rekapan-guru-filter').value;
+      const haditsNo = document.getElementById('rekapan-hadits-filter').value;
+      const guru = getGuru();
+      const nilai = getNilai();
+      const siswa = getSiswa();
+      
+      let filteredSiswa = siswa;
+      if (guruId) {
+        const selectedGuru = guru.find(g => g.__backendId === guruId);
+        if (selectedGuru) filteredSiswa = siswa.filter(s => s.kelompok === selectedGuru.kelompok_bimbing);
+      }
+      
+      let filteredNilai = nilai;
+      if (haditsNo) {
+        filteredNilai = nilai.filter(n => n.hadits_no === haditsNo);
+      }
+      
+      const rekapan = [];
+      filteredSiswa.forEach(s => {
+        const nilaiSiswa = filteredNilai.filter(n => n.nama === s.nama);
+        const avgHafalan = nilaiSiswa.length ? Math.round(nilaiSiswa.reduce((a,n)=>a+n.hafalan,0)/nilaiSiswa.length) : 0;
+        const avgMakhroj = nilaiSiswa.length ? Math.round(nilaiSiswa.reduce((a,n)=>a+n.makhroj,0)/nilaiSiswa.length) : 0;
+        const avgTerjemah = nilaiSiswa.length ? Math.round(nilaiSiswa.reduce((a,n)=>a+n.terjemah,0)/nilaiSiswa.length) : 0;
+        const totalSetoran = nilaiSiswa.length ? nilaiSiswa.reduce((a,n)=>a+(n.jumlah_setoran||0),0) : 0;
+        const rataRata = nilaiSiswa.length ? Math.round((avgHafalan + avgMakhroj + avgTerjemah) / 3) : 0;
+        rekapan.push({ nama: s.nama, kelas: s.kelas, kelompok: s.kelompok, avgHafalan, avgMakhroj, avgTerjemah, totalSetoran, rataRata });
+      });
+      rekapan.sort((a,b) => a.nama.localeCompare(b.nama));
+      displayRekapanTable(rekapan);
+    }
+
+    function displayRekapanTable(rekapan) {
+      const tbody = document.getElementById('tbody-rekapan');
+      tbody.innerHTML = rekapan.map((r,i) => `<tr class="border-t hover:bg-blue-50"><td class="px-3 py-3 font-semibold">${i+1}</td><td class="px-3 py-3 font-medium">${escapeHtml(r.nama)}</td><td class="px-3 py-3 text-center">${escapeHtml(r.kelas)}</td><td class="px-3 py-3 text-center"><span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">${r.kelompok}</span></td><td class="px-3 py-3 text-center font-bold text-emerald-700">${r.avgHafalan}</td><td class="px-3 py-3 text-center font-bold text-orange-700">${r.avgMakhroj}</td><td class="px-3 py-3 text-center font-bold text-lime-700">${r.avgTerjemah}</td><td class="px-3 py-3 text-center font-bold text-blue-700">${r.totalSetoran}</td><td class="px-3 py-3 text-center font-bold text-purple-700">${r.rataRata}</td></tr>`).join('');
+    }
+
+    function renderChartsRekapan(nilai) {
+      const haditsCounts = {};
+      nilai.forEach(n => { haditsCounts[n.hadits_no] = (haditsCounts[n.hadits_no] || 0) + 1; });
+      const haditsSorted = Object.keys(haditsCounts).sort((a,b) => Number(a) - Number(b));
+      if (chartHadits) chartHadits.destroy();
+      const ctx1 = document.getElementById('chart-hadits');
+      if (ctx1) { chartHadits = new Chart(ctx1.getContext('2d'), { type:'bar', data:{labels:haditsSorted.map(h=>`H${h}`), datasets:[{label:'Jumlah Setoran', data:haditsSorted.map(h=>haditsCounts[h]), backgroundColor:'#a855f7'}]}, options:{plugins:{legend:{position:'top'}},scales:{y:{beginAtZero:true}}} }); }
+      const sem1Count = nilai.filter(n => Number(n.hadits_no) <= 21).length;
+      const sem2Count = nilai.filter(n => Number(n.hadits_no) > 21).length;
+      if (chartSemOverview) chartSemOverview.destroy();
+      const ctx2 = document.getElementById('chart-sem-overview');
+      if (ctx2) { chartSemOverview = new Chart(ctx2.getContext('2d'), { type:'doughnut', data:{labels:['Semester 1','Semester 2'], datasets:[{data:[sem1Count,sem2Count], backgroundColor:['#4f46e5','#6366f1']}]}, options:{plugins:{legend:{position:'bottom'}}} }); }
+    }
+
+    function downloadRekapanPDF() {
+      const nilai = getNilai(); const siswa = getSiswa();
+      let html = '<h2 style="text-align:center;margin-bottom:20px;">Rekapan Nilai Hafalan Hadits Per Hadits</h2><table border="1" cellpadding="8" style="width:100%;border-collapse:collapse;"><thead><tr style="background:#d1fae5;"><th>No</th><th>Nama Siswa</th><th>Kelas</th><th>Kelompok</th><th>Hadits No</th><th>Hafalan</th><th>Makhroj</th><th>Terjemah</th><th>Rata-rata</th><th>Tanggal</th></tr></thead><tbody>';
+      const rekapanPerHadits = [];
+      nilai.forEach((n,idx) => { const rataRata = Math.round((n.hafalan + n.makhroj + n.terjemah) / 3); rekapanPerHadits.push({idx:idx+1, nama:n.nama, kelas: n.kelas || getSiswa().find(s=>s.nama===n.nama)?.kelas || '-', kelompok: n.kelompok || getSiswa().find(s=>s.nama===n.nama)?.kelompok || '-', hadits_no:n.hadits_no, hafalan:n.hafalan, makhroj:n.makhroj, terjemah:n.terjemah, rataRata:rataRata, tanggal: n.tanggal ? new Date(n.tanggal).toLocaleDateString('id-ID') : '-'}); });
+      rekapanPerHadits.sort((a,b) => a.nama.localeCompare(b.nama) || Number(a.hadits_no) - Number(b.hadits_no));
+      rekapanPerHadits.forEach((r)=>{ html+=`<tr><td style="text-align:center;">${r.idx}</td><td>${escapeHtml(r.nama)}</td><td style="text-align:center;">${escapeHtml(r.kelas)}</td><td style="text-align:center;">${r.kelompok}</td><td style="text-align:center;font-weight:bold;">${r.hadits_no}</td><td style="text-align:center;">${r.hafalan}</td><td style="text-align:center;">${r.makhroj}</td><td style="text-align:center;">${r.terjemah}</td><td style="text-align:center;font-weight:bold;color:#8b5cf6;">${r.rataRata}</td><td style="text-align:center;">${r.tanggal}</td></tr>`; });
+      html += '</tbody></table>';
+      const w = window.open('','','width=1000,height=600'); w.document.write('<html><head><title>Rekapan Per Hadits</title></head><body style="font-family:Arial;padding:20px;">'+html+'</body></html>'); w.document.close(); w.print();
+    }
+
+    function downloadRekapanExcel() {
+      if (!xlsxReady) { showToast('Library Excel masih dimuat', true); return; }
+      const nilai = getNilai();
+      const rekapanPerHadits = [];
+      nilai.forEach((n,idx) => { const rataRata = Math.round((n.hafalan + n.makhroj + n.terjemah) / 3); rekapanPerHadits.push({'No':idx+1, 'Nama Siswa':n.nama, 'Kelas': n.kelas || getSiswa().find(s=>s.nama===n.nama)?.kelas || '-', 'Kelompok': n.kelompok || getSiswa().find(s=>s.nama===n.nama)?.kelompok || '-', 'Hadits No':n.hadits_no, 'Hafalan':n.hafalan, 'Makhroj':n.makhroj, 'Terjemah':n.terjemah, 'Rata-rata':rataRata, 'Tanggal': n.tanggal ? new Date(n.tanggal).toLocaleDateString('id-ID') : '-'}); });
+      rekapanPerHadits.sort((a,b) => a['Nama Siswa'].localeCompare(b['Nama Siswa']) || Number(a['Hadits No']) - Number(b['Hadits No']));
+      rekapanPerHadits.forEach((r,i)=>r['No']=i+1);
+      const ws = XLSX.utils.json_to_sheet(rekapanPerHadits);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Rekapan Per Hadits');
+      XLSX.writeFile(wb, 'Rekapan_Per_Hadits_'+new Date().toLocaleDateString('id-ID').replace(/\//g,'-')+'.xlsx');
+    }
+
+    function showToast(msg, err=false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-4 right-4 px-5 py-3 rounded-lg shadow-lg text-sm font-semibold text-white z-50 ${err?'bg-red-600':'bg-emerald-600'}`;
+      t.classList.remove('hidden');
+      setTimeout(()=>t.classList.add('hidden'), 2500);
+    }
+
+    initApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a174f799a1ff8357',t:'MTc4MzQwNzU3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
